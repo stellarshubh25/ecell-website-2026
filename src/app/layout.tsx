@@ -1,7 +1,9 @@
 import "@/styles/globals.css";
+import "@/components/Chatbot/chat-widget.css";
 
 import { type Metadata } from "next";
 import ClientLayout from "@/components/Preloader/ClientLayout";
+import ChatWidget from "@/components/Chatbot/ChatWidget";
 import { AuthProvider } from "@/context/AuthContext";
 
 const SITE_URL = "https://ecellnits.org";
@@ -118,7 +120,10 @@ export default function RootLayout({
           }}
         />
         <AuthProvider>
-          <ClientLayout>{children}</ClientLayout>
+          <ClientLayout>
+            {children}
+            <ChatWidget />
+          </ClientLayout>
         </AuthProvider>
       </body>
     </html>

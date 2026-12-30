@@ -161,6 +161,7 @@ cp .env.example .env
 | Variable              | Description                        |
 | --------------------- | ---------------------------------- |
 | `NEXT_PUBLIC_API_URL` | Base URL of the E-Cell backend API |
+| `NEXT_PUBLIC_CHATBOT_URL` | Optional HTTPS URL of the separately hosted Startup Chat |
 
 > Refer to `.env.example` for the full list. Environment variables are validated at build time using **Zod** via `@t3-oss/env-nextjs`.
 
@@ -195,6 +196,43 @@ pnpm start
 # Preview production build locally
 pnpm preview
 ```
+
+
+### Startup Chat integration (optional)
+
+The floating **Ask E-Cell** launcher embeds the existing Startup Chat app in
+a sandboxed iframe. It appears on public pages, loads the chat only when
+first opened and keeps the conversation mounted when minimized. Admin, account
+and authentication pages are excluded.
+
+1. Deploy the chatbot version that supports the iframe allowlist and set its
+   server environment variable:
+   ```dotenv
+   ECELL_EMBED_ORIGINS=https://ecellnits.org,https://www.ecellnits.org
+   ```
+   Use only the origins you actually serve. If a staging site needs access,
+   explicitly add that HTTPS origin to the comma-separated list.
+2. Set the website's build-time environment variable and rebuild/redeploy:
+   ```dotenv
+   NEXT_PUBLIC_CHATBOT_URL=https://ecell-startup-chat.onrender.com
+   ```
+   This URL is the chatbot deployment documented in its repository; replace
+   it if the team uses a different host. The URL is public, never put API
+   keys or credentials in it.
+3. Verify the assistant loads, responds, minimizes/reopens, and fits a phone
+   viewport. If the host adds its own frame-blocking headers, configure those
+   too; do not remove frame protection site-wide.
+
+For local testing, run the chatbot on port 3001 with
+`ECELL_EMBED_ORIGINS=http://localhost:3000` and
+`PORT=3001`. Set `NEXT_PUBLIC_CHATBOT_URL=http://localhost:3001` in the
+website and run `pnpm dev` on port 3000. Use the same hostname in the browser
+as the allowed origin (localhost and 127.0.0.1 are different origins).
+
+The chatbot retains its own model keys, retrieval, rate limits, and data
+handling. The website does not proxy chat requests or pass account/session
+data into the iframe. Leave `NEXT_PUBLIC_CHATBOT_URL` empty and rebuild to
+disable the widget without changing code.
 
 ---
 
